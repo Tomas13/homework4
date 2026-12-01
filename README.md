@@ -50,6 +50,15 @@ Logging out: the **Log out** button on the home page opens the logout confirmati
 (`GET /logout`). Confirming sends `POST /logout` (CSRF-protected), which invalidates the session,
 deletes the `JSESSIONID` cookie and redirects to `/login?logout`. A plain `GET /logout` never logs you out.
 
+### Brute-force protection
+After **3 failed logins** for an email (form login or HTTP Basic), that email is **blocked for 5 minutes**:
+- while blocked, even the correct password is rejected (form → `/login?locked` with an explanation, HTTP Basic → 401);
+  attempts during the block don't extend it
+- a successful login resets the counter; failures older than 5 minutes are forgotten
+- the email is matched case-insensitively, and unknown emails are blocked the same way (no account enumeration)
+- configurable via `security.login.max-attempts` and `security.login.block-duration` in `application.properties`
+- state is kept in memory, so it's per app instance and resets on restart
+
 Passwords are never stored in plain text: they are **salted and hashed with BCrypt** (cost 10).
 Each password gets its own random 16-byte salt, embedded in the stored value
 (`$2a$10$<22-char salt><31-char hash>`), so identical passwords produce different hashes.

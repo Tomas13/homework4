@@ -1,6 +1,7 @@
 package com.example.homework4.controller;
 
 import com.example.homework4.config.SecurityConfig;
+import com.example.homework4.security.LoginAttemptService;
 import com.example.homework4.user.DatabaseUserDetailsService;
 import com.example.homework4.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(HomeController.class)
-@Import({SecurityConfig.class, DatabaseUserDetailsService.class})
+@Import({SecurityConfig.class, DatabaseUserDetailsService.class, LoginAttemptService.class})
 class HomeControllerTest {
 
     @Autowired

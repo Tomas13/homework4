@@ -4,23 +4,31 @@ import com.example.homework4.user.Permission;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
+
+import java.time.Clock;
+import java.util.Map;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
- * Every resource requires authentication, except the login page, static
- * CSS and GET /about, which are public. Login and logout use the custom
- * pages login.html (GET /login) and logout.html (GET /logout, confirmation). GET /info requires the VIEW_INFO permission
- * and GET /admin requires the VIEW_ADMIN permission.
- * Users authenticate with their
- * email address (used as the username) and password, either via the
- * custom login form at /login or via HTTP Basic. Users are loaded from
- * PostgreSQL by {@link com.example.homework4.user.DatabaseUserDetailsService}.
+ * Security rules:
+ * <ul>
+ *   <li>Public: the login page, static CSS and GET /about.</li>
+ *   <li>GET /info requires VIEW_INFO, GET /admin requires VIEW_ADMIN; everything else requires login.</li>
+ *   <li>Users authenticate with email + password via the custom login page
+ *       (login.html) or HTTP Basic; users are loaded from PostgreSQL by
+ *       {@link com.example.homework4.user.DatabaseUserDetailsService}.</li>
+ *   <li>Logout uses the custom confirmation page (logout.html) and POST /logout.</li>
+ *   <li>Brute-force protection: see {@link com.example.homework4.security.LoginAttemptService}.</li>
+ * </ul>
  */
 @Configuration
 @EnableWebSecurity
@@ -42,7 +50,7 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?error"))
+                        .failureHandler(loginFailureHandler()))
                 .httpBasic(withDefaults())
                 .logout(logout -> logout
                         .logoutUrl("/logout")                // only POST (CSRF-protected) performs the logout
@@ -51,6 +59,20 @@ public class SecurityConfig {
                         .clearAuthentication(true)
                         .deleteCookies("JSESSIONID"));
         return http.build();
+    }
+
+    /** Blocked emails go to /login?locked, all other failures to /login?error. */
+    private AuthenticationFailureHandler loginFailureHandler() {
+        ExceptionMappingAuthenticationFailureHandler handler = new ExceptionMappingAuthenticationFailureHandler();
+        handler.setDefaultFailureUrl("/login?error");
+        handler.setExceptionMappings(Map.of(LockedException.class.getName(), "/login?locked"));
+        return handler;
+    }
+
+    /** Time source for the brute-force block (replaceable in tests). */
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
     }
 
     /** BCrypt cost factor: 2^10 hashing rounds. */

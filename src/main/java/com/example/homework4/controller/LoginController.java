@@ -1,6 +1,8 @@
 package com.example.homework4.controller;
 
+import com.example.homework4.security.LoginAttemptService;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
@@ -10,8 +12,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class LoginController {
 
+    private final LoginAttemptService loginAttemptService;
+
+    public LoginController(LoginAttemptService loginAttemptService) {
+        this.loginAttemptService = loginAttemptService;
+    }
+
     @GetMapping("/login")
-    public String login() {
+    public String login(Model model) {
+        model.addAttribute("lockMinutes", loginAttemptService.getBlockDuration().toMinutes());
+        model.addAttribute("maxAttempts", loginAttemptService.getMaxAttempts());
         return "login";
     }
 

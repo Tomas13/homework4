@@ -14,6 +14,11 @@
     <div th:if="${param.error}" class="alert alert-error" role="alert" id="login-error">
         Invalid email or password.
     </div>
+    <div th:if="${param.locked}" class="alert alert-error" role="alert" id="locked-message">
+        Too many failed login attempts
+        (<span th:text="${maxAttempts}">3</span>). This email is blocked for
+        <span th:text="${lockMinutes}">5</span> minutes. Please try again later.
+    </div>
     <div th:if="${param.logout}" class="alert alert-success" role="status" id="logout-message">
         You have been logged out.
     </div>
