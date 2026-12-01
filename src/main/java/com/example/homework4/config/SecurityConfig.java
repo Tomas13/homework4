@@ -13,7 +13,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
  * Every resource requires authentication, except the login page and
- * GET /about, which are public. Users authenticate with their
+ * GET /about, which are public. /admin additionally requires the ADMIN role.
+ * Users authenticate with their
  * email address (used as the username) and password, either via the
  * custom login form at /login or via HTTP Basic. Users are loaded from
  * PostgreSQL by {@link com.example.homework4.user.DatabaseUserDetailsService}.
@@ -28,6 +29,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .antMatchers("/login").permitAll()
                         .antMatchers(HttpMethod.GET, "/about").permitAll()
+                        .antMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

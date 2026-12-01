@@ -30,6 +30,8 @@ Then open http://localhost:8080/
 - `GET /` — HTML home page (Thymeleaf view)
 - `GET /info` — JSON with application stats (name, Java version, CPUs, free memory, timestamp, random number)
 - `GET /about` — JSON with a short app description; **public, no login required**
+- `GET /admin` — JSON list of users (email, roles, enabled; no password hashes); **ADMIN role required**
+  (`user@example.com` gets 403 Forbidden)
 
 ## Security
 All resources require authentication (Spring Security), except `GET /about` and the login page.
