@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Brand + signed-in user, shown at the top of every page -->
+<header class="topbar" th:fragment="header">
+    <p class="brand"><a th:href="@{/}">Secret providers</a></p>
+    <p class="user" sec:authorize="isAuthenticated()">
+        <span sec:authentication="name" id="current-user">alice@example.com</span>
+        · <a th:href="@{/logout}" id="logout-link">Log out</a>
+    </p>
+</header>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reveal secret - Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <header th:replace="~{fragments :: header}"></header>
+    <h1>Someone shared a secret with you</h1>
+    <p class="subtitle">
+        You can view it <strong>only once</strong>. After you reveal it, it is
+        permanently deleted and this link stops working, so make sure you're ready
+        to copy it.
+    </p>
+
+    <!-- Revealing is a POST, so link previews / prefetching can't burn the secret -->
+    <form th:action="@{/s/{id}(id=${id})}" method="post" id="reveal-form">
+        <button type="submit" class="btn btn-primary btn-block">Reveal secret</button>
+    </form>
+</main>
+</body>
+</html>

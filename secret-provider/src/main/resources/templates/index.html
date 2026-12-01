@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <header th:replace="~{fragments :: header}"></header>
+    <h1>Share a secret</h1>
+    <p class="subtitle">
+        Enter a password, key or message. You'll get a link that can be opened
+        <strong>only once</strong>, after which the secret is deleted.
+    </p>
+
+    <div th:if="${error}" class="alert alert-error" role="alert" id="error" th:text="${error}">Error</div>
+
+    <form th:action="@{/secrets}" method="post" id="secret-form">
+        <label for="secret">Secret</label>
+        <textarea id="secret" name="secret" required autofocus
+                  th:attr="maxlength=${maxLength}" th:text="${secret}"
+                  placeholder="Type or paste the secret here"></textarea>
+        <p class="hint">
+            Up to <span th:text="${maxLength}">10000</span> characters.
+            Unread secrets are deleted after <span th:text="${ttlDays}">7</span> days.
+        </p>
+        <button type="submit" class="btn btn-primary btn-block">Create one-time link</button>
+    </form>
+</main>
+</body>
+</html>
