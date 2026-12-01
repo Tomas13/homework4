@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log out - Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card card-narrow">
+    <header th:replace="~{fragments :: header}"></header>
+    <h1>Log out</h1>
+    <p class="subtitle">
+        You are signed in as <strong sec:authentication="name">alice@example.com</strong>.
+        Are you sure you want to log out?
+    </p>
+
+    <!-- POST + CSRF token (added by th:action) performs the logout -->
+    <form th:action="@{/logout}" method="post" id="logout-form">
+        <button type="submit" class="btn btn-primary btn-block">Log out</button>
+    </form>
+    <a th:href="@{/}" class="btn btn-secondary btn-block btn-gap">Cancel</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Whole solution in Docker:
+#   docker compose up -d --build
+#     homework4        -> http://localhost:8080
+#     secret-provider  -> http://localhost:8082
+#     postgres         -> localhost:5432 (databases: homework4, secret_provider)
+# Only the database (for running the apps from the IDE / ./mvnw):
+#   docker compose up -d postgres
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: homework4
+      POSTGRES_USER: homework4
+      POSTGRES_PASSWORD: homework4
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # creates the secret_provider database (for secret-provider/) on a fresh volume
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homework4 -d homework4"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  homework4:
+    build: .
+    image: homework4:latest
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/homework4
+      DB_USERNAME: homework4
+      DB_PASSWORD: homework4
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  secret-provider:
+    build: ./secret-provider
+    image: secret-provider:latest
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/secret_provider
+      DB_USERNAME: homework4
+      DB_PASSWORD: homework4
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
