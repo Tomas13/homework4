@@ -8,7 +8,7 @@
 </head>
 <body>
 <main class="card">
-    <p class="brand"><a th:href="@{/}">Secret providers</a></p>
+    <header th:replace="~{fragments :: header}"></header>
     <h1>Secret not available</h1>
     <div class="alert alert-error" role="alert" id="gone-message">
         This secret has already been viewed, has expired, or never existed.

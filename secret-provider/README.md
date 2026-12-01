@@ -6,14 +6,45 @@ Spring Boot MVC application for sharing a secret (password, key, message) throug
 ## Tech stack
 - Java 11+
 - Spring Boot 2.7 (Spring MVC) + Thymeleaf
+- Spring Security, users in PostgreSQL (Spring Data JPA)
 - Maven Wrapper included
 
 ## Run
+PostgreSQL runs in Docker from the repository root (database `secret_provider`, created by
+`docker/initdb/01-create-secret-provider-db.sql` on a fresh volume):
 ```sh
+docker compose up -d            # from the repository root
 cd secret-provider
 ./mvnw spring-boot:run
 ```
-Then open http://localhost:8082/
+Then open http://localhost:8082/ and sign in.
+
+If your Postgres volume already existed before this app was added, create the database once:
+```sh
+docker compose exec postgres createdb -U homework4 secret_provider
+```
+Connection settings can be overridden with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+
+## Users and permissions
+**Both the sender and the recipient must be signed in and have the `STANDARD` permission.**
+
+| Email               | Password | Permissions | Can send / receive secrets |
+|---------------------|----------|-------------|----------------------------|
+| `alice@example.com` | `alice`  | STANDARD    | yes                        |
+| `bob@example.com`   | `bob`    | STANDARD    | yes                        |
+| `guest@example.com` | `guest`  | —           | no (403 "Access denied")   |
+
+- Not signed in → redirected to the login page (`/login`); a recipient who opens a link is sent
+  back to that link after signing in
+- Signed in without `STANDARD` → 403 page; such users can still log out
+- Passwords are BCrypt-hashed (salted); users live in the `users` and `user_permissions` tables
+- Logout: "Log out" link → confirmation page (`GET /logout`) → `POST /logout` (CSRF-protected)
+
+Grant `STANDARD` to a user:
+```sql
+INSERT INTO user_permissions (user_id, permission)
+SELECT id, 'STANDARD' FROM users WHERE email = 'guest@example.com';
+```
 
 ## How it works
 1. `GET /` shows a form. Enter the secret and submit.
@@ -35,6 +66,7 @@ Then open http://localhost:8082/
 Use HTTPS in production, otherwise the secret and the link travel in plain text.
 
 ## Test
+Docker must be running: database tests start a throwaway PostgreSQL container (Testcontainers).
 ```sh
 ./mvnw test
 ```

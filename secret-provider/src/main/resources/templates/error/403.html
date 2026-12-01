@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Access denied - Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card card-narrow">
+    <header th:replace="~{fragments :: header}"></header>
+    <h1>Access denied</h1>
+    <div class="alert alert-error" role="alert" id="forbidden-message">
+        Your account doesn't have the <strong>STANDARD</strong> permission,
+        which is required to send and receive secrets.
+    </div>
+    <p class="subtitle">Ask an administrator to grant it, or sign in with another account.</p>
+    <a th:href="@{/logout}" class="btn btn-primary btn-block">Log out</a>
+</main>
+</body>
+</html>
