@@ -1,5 +1,7 @@
 package com.example.homework4.controller;
 
+import com.example.homework4.security.LoginAttemptService;
+import com.example.homework4.security.LoginAttemptService.BlockedLogin;
 import com.example.homework4.user.UserAccount;
 import com.example.homework4.user.UserRepository;
 import org.springframework.data.domain.Sort;
@@ -14,15 +16,17 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
- * Requires the VIEW_ADMIN permission (see SecurityConfig).
+ * Admin endpoints; all require the VIEW_ADMIN permission (see SecurityConfig).
  */
 @RestController
 public class AdminController {
 
     private final UserRepository userRepository;
+    private final LoginAttemptService loginAttemptService;
 
-    public AdminController(UserRepository userRepository) {
+    public AdminController(UserRepository userRepository, LoginAttemptService loginAttemptService) {
         this.userRepository = userRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/admin")
@@ -38,6 +42,21 @@ public class AdminController {
         return response;
     }
 
+    /** Emails currently blocked by the brute-force protection. */
+    @GetMapping("/admin/blocked")
+    public Map<String, Object> blocked() {
+        List<Map<String, Object>> blocked = loginAttemptService.getBlockedLogins().stream()
+                .map(this::toView)
+                .collect(Collectors.toList());
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("maxAttempts", loginAttemptService.getMaxAttempts());
+        response.put("blockDurationMinutes", loginAttemptService.getBlockDuration().toMinutes());
+        response.put("blockedCount", blocked.size());
+        response.put("blocked", blocked);
+        return response;
+    }
+
     /** Exposes only safe fields; the password hash is never returned. */
     private static Map<String, Object> toView(UserAccount account) {
         Map<String, Object> view = new LinkedHashMap<>();
@@ -45,6 +64,16 @@ public class AdminController {
         view.put("email", account.getEmail());
         view.put("enabled", account.isEnabled());
         view.put("permissions", new TreeSet<>(account.getPermissions()));
+        return view;
+    }
+
+    private Map<String, Object> toView(BlockedLogin login) {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("email", login.getEmail());
+        view.put("existingUser", userRepository.existsByEmailIgnoreCase(login.getEmail()));
+        view.put("failedAttempts", login.getFailedAttempts());
+        view.put("blockedUntil", login.getBlockedUntil().toString());
+        view.put("remainingSeconds", login.getRemaining().getSeconds());
         return view;
     }
 }

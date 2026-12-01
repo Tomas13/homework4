@@ -33,6 +33,7 @@ Then open http://localhost:8080/
 | `GET /`      | HTML home page (Thymeleaf view)                               | any logged-in user              |
 | `GET /info`  | JSON app stats (Java version, CPUs, memory, random number...) | `VIEW_INFO` permission          |
 | `GET /admin` | JSON list of users (email, permissions, enabled; no hashes)   | `VIEW_ADMIN` permission         |
+| `GET /admin/blocked` | JSON list of emails blocked by brute-force protection | `VIEW_ADMIN` permission         |
 
 A logged-in user without the required permission gets **403 Forbidden**.
 

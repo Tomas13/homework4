@@ -22,7 +22,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
  * Security rules:
  * <ul>
  *   <li>Public: the login page, static CSS and GET /about.</li>
- *   <li>GET /info requires VIEW_INFO, GET /admin requires VIEW_ADMIN; everything else requires login.</li>
+ *   <li>GET /info requires VIEW_INFO, GET /admin and /admin/** (e.g. /admin/blocked) require
+ *       VIEW_ADMIN; everything else requires login.</li>
  *   <li>Users authenticate with email + password via the custom login page
  *       (login.html) or HTTP Basic; users are loaded from PostgreSQL by
  *       {@link com.example.homework4.user.DatabaseUserDetailsService}.</li>
@@ -41,7 +42,7 @@ public class SecurityConfig {
                         .antMatchers("/login", "/css/**").permitAll()
                         .antMatchers(HttpMethod.GET, "/about").permitAll()
                         .antMatchers(HttpMethod.GET, "/info").hasAuthority(Permission.VIEW_INFO.name())
-                        .antMatchers(HttpMethod.GET, "/admin").hasAuthority(Permission.VIEW_ADMIN.name())
+                        .antMatchers(HttpMethod.GET, "/admin", "/admin/**").hasAuthority(Permission.VIEW_ADMIN.name())
                         // GET /logout (confirmation page) falls under this rule: anonymous users go to /login
                         .anyRequest().authenticated())
                 .formLogin(form -> form

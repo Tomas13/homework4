@@ -112,6 +112,30 @@ class LoginAttemptServiceTest {
         assertThat(service.isBlocked(EMAIL)).isFalse();
     }
 
+    @Test
+    void blockedLoginsListsOnlyCurrentlyBlockedEmails() {
+        fail(3);
+        clock.advance(Duration.ofMinutes(1));
+        service.loginFailed("other@example.com");
+        service.loginFailed("other@example.com");
+        service.loginFailed("other@example.com");
+        service.loginFailed("not-blocked@example.com");
+
+        assertThat(service.getBlockedLogins())
+                .extracting(LoginAttemptService.BlockedLogin::getEmail)
+                .containsExactly(EMAIL, "other@example.com"); // soonest-to-expire first
+
+        LoginAttemptService.BlockedLogin first = service.getBlockedLogins().get(0);
+        assertThat(first.getFailedAttempts()).isEqualTo(3);
+        assertThat(first.getBlockedUntil()).isEqualTo(Instant.parse("2026-12-02T10:05:00Z"));
+        assertThat(first.getRemaining()).isEqualTo(Duration.ofMinutes(4));
+
+        clock.advance(Duration.ofMinutes(4));
+        assertThat(service.getBlockedLogins())
+                .extracting(LoginAttemptService.BlockedLogin::getEmail)
+                .containsExactly("other@example.com");
+    }
+
     private void fail(int times) {
         for (int i = 0; i < times; i++) {
             service.loginFailed(EMAIL);

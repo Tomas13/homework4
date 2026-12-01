@@ -11,9 +11,12 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.stream.Collectors;
 
 /**
  * Brute-force protection: after {@code maxAttempts} consecutive failed logins
@@ -81,6 +84,17 @@ public class LoginAttemptService {
         return current != null && current.isBlocked(clock.instant());
     }
 
+    /** Snapshot of all currently blocked emails, the soonest-to-expire first. */
+    public List<BlockedLogin> getBlockedLogins() {
+        Instant now = clock.instant();
+        return attempts.entrySet().stream()
+                .filter(e -> e.getValue().isBlocked(now))
+                .map(e -> new BlockedLogin(e.getKey(), e.getValue().failures, e.getValue().blockedUntil,
+                        Duration.between(now, e.getValue().blockedUntil)))
+                .sorted(Comparator.comparing(BlockedLogin::getBlockedUntil))
+                .collect(Collectors.toList());
+    }
+
     /** Manually lifts a block (e.g. for an administrator or tests). */
     public void reset(String email) {
         attempts.remove(key(email));
@@ -96,6 +110,37 @@ public class LoginAttemptService {
 
     private static String key(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** A currently blocked email (read-only view). */
+    public static final class BlockedLogin {
+        private final String email;
+        private final int failedAttempts;
+        private final Instant blockedUntil;
+        private final Duration remaining;
+
+        BlockedLogin(String email, int failedAttempts, Instant blockedUntil, Duration remaining) {
+            this.email = email;
+            this.failedAttempts = failedAttempts;
+            this.blockedUntil = blockedUntil;
+            this.remaining = remaining;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public int getFailedAttempts() {
+            return failedAttempts;
+        }
+
+        public Instant getBlockedUntil() {
+            return blockedUntil;
+        }
+
+        public Duration getRemaining() {
+            return remaining;
+        }
     }
 
     private static final class Attempts {

@@ -29,6 +29,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -166,6 +167,21 @@ class BruteForceProtectionTest extends PostgresTestContainer {
         failThreeTimes(UNKNOWN);
 
         login(UNKNOWN, "anything").andExpect(redirectedUrl("/login?locked"));
+    }
+
+    @Test
+    void blockedEmailAppearsInAdminListUntilBlockExpires() throws Exception {
+        failThreeTimes(EMAIL);
+
+        mockMvc.perform(get("/admin/blocked").with(httpBasic("superadmin@example.com", "superadmin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.blocked[?(@.email == '" + EMAIL + "')].existingUser").value(true))
+                .andExpect(jsonPath("$.blocked[?(@.email == '" + EMAIL + "')].remainingSeconds").value(300));
+
+        clock.advance(Duration.ofMinutes(5));
+        mockMvc.perform(get("/admin/blocked").with(httpBasic("superadmin@example.com", "superadmin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.blocked[?(@.email == '" + EMAIL + "')]").isEmpty());
     }
 
     private void failThreeTimes(String email) throws Exception {
