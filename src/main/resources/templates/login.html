@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in - homework4</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Sign in</h1>
+    <p class="subtitle">Use your email and password</p>
+
+    <div th:if="${param.error}" class="alert alert-error" role="alert" id="login-error">
+        Invalid email or password.
+    </div>
+    <div th:if="${param.locked}" class="alert alert-error" role="alert" id="locked-message">
+        Too many failed login attempts
+        (<span th:text="${maxAttempts}">3</span>). This email is blocked for
+        <span th:text="${lockMinutes}">5</span> minutes. Please try again later.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success" role="status" id="logout-message">
+        You have been logged out.
+    </div>
+
+    <form th:action="@{/login}" method="post" id="login-form">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com"
+               autocomplete="username" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+
+        <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+
+    <p class="footer"><a th:href="@{/about}">About this app</a></p>
+</main>
+</body>
+</html>
