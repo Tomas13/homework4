@@ -15,6 +15,10 @@ Spring Boot MVC project.
 ```
 Then open http://localhost:8080/
 
+## Endpoints
+- `GET /` — HTML home page (Thymeleaf view)
+- `GET /info` — JSON with application stats (name, Java version, CPUs, free memory, timestamp, random number)
+
 ## Test
 ```sh
 ./mvnw test
