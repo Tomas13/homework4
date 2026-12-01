@@ -2,6 +2,7 @@ package com.example.homework4.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -11,7 +12,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
- * Every resource requires authentication. Users authenticate with their
+ * Every resource requires authentication, except the login page and
+ * GET /about, which are public. Users authenticate with their
  * email address (used as the username) and password, either via the
  * custom login form at /login or via HTTP Basic. Users are loaded from
  * PostgreSQL by {@link com.example.homework4.user.DatabaseUserDetailsService}.
@@ -25,6 +27,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .antMatchers("/login").permitAll()
+                        .antMatchers(HttpMethod.GET, "/about").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

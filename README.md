@@ -29,9 +29,11 @@ Then open http://localhost:8080/
 ## Endpoints
 - `GET /` — HTML home page (Thymeleaf view)
 - `GET /info` — JSON with application stats (name, Java version, CPUs, free memory, timestamp, random number)
+- `GET /about` — JSON with a short app description; **public, no login required**
 
 ## Security
-All resources require authentication (Spring Security). Users sign in with **email + password**:
+All resources require authentication (Spring Security), except `GET /about` and the login page.
+Users sign in with **email + password**:
 - in the browser via the login form at http://localhost:8080/login
 - or via HTTP Basic, e.g.
   ```sh
