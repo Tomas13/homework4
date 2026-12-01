@@ -9,8 +9,19 @@ Spring Boot MVC project.
 - Spring 5 / Spring Boot 2.7
 - Thymeleaf
 
+## Database
+Users are stored in **PostgreSQL** (tables `users` and `user_roles`, created by `schema.sql`).
+Start it locally with Docker:
+```sh
+docker compose up -d
+```
+Connection settings default to `jdbc:postgresql://localhost:5432/homework4` with user/password `homework4`
+and can be overridden with the `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` environment variables.
+The demo users below are inserted on startup if missing.
+
 ## Run
 ```sh
+docker compose up -d
 ./mvnw spring-boot:run
 ```
 Then open http://localhost:8080/
@@ -27,7 +38,7 @@ All resources require authentication (Spring Security). Users sign in with **ema
   curl -u user@example.com:password http://localhost:8080/info
   ```
 
-Demo users (in-memory, BCrypt-hashed):
+Demo users (stored in PostgreSQL, BCrypt-hashed):
 
 | Email               | Password   | Roles       |
 |---------------------|------------|-------------|
@@ -35,6 +46,7 @@ Demo users (in-memory, BCrypt-hashed):
 | `admin@example.com` | `admin`    | USER, ADMIN |
 
 ## Test
+Docker must be running: database tests start a throwaway PostgreSQL container via Testcontainers.
 ```sh
 ./mvnw test
 ```

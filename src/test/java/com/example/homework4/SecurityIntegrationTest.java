@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class SecurityIntegrationTest {
+class SecurityIntegrationTest extends PostgresTestContainer {
 
     @Autowired
     private MockMvc mockMvc;
