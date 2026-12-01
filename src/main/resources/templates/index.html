@@ -3,13 +3,15 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>homework4</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
-<h1 th:text="${message}">Message</h1>
-<p>Logged in as <strong sec:authentication="name">user@example.com</strong></p>
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Log out</button>
-</form>
+<main class="card">
+    <h1 th:text="${message}">Message</h1>
+    <p class="subtitle">Logged in as <strong sec:authentication="name">user@example.com</strong></p>
+    <a th:href="@{/logout}" class="btn btn-primary" id="logout-link">Log out</a>
+</main>
 </body>
 </html>

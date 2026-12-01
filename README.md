@@ -39,11 +39,16 @@ A logged-in user without the required permission gets **403 Forbidden**.
 ## Security
 All resources require authentication (Spring Security), except `GET /about` and the login page.
 Users sign in with **email + password**:
-- in the browser via the login form at http://localhost:8080/login
+- in the browser via the custom login page at http://localhost:8080/login
+  (wrong credentials → `/login?error`; after logout → `/login?logout`)
 - or via HTTP Basic, e.g.
   ```sh
   curl -u user@example.com:password http://localhost:8080/info
   ```
+
+Logging out: the **Log out** button on the home page opens the logout confirmation page
+(`GET /logout`). Confirming sends `POST /logout` (CSRF-protected), which invalidates the session,
+deletes the `JSESSIONID` cookie and redirects to `/login?logout`. A plain `GET /logout` never logs you out.
 
 Passwords are never stored in plain text: they are **salted and hashed with BCrypt** (cost 10).
 Each password gets its own random 16-byte salt, embedded in the stored value

@@ -13,8 +13,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
- * Every resource requires authentication, except the login page and
- * GET /about, which are public. GET /info requires the VIEW_INFO permission
+ * Every resource requires authentication, except the login page, static
+ * CSS and GET /about, which are public. Login and logout use the custom
+ * pages login.html (GET /login) and logout.html (GET /logout, confirmation). GET /info requires the VIEW_INFO permission
  * and GET /admin requires the VIEW_ADMIN permission.
  * Users authenticate with their
  * email address (used as the username) and password, either via the
@@ -29,21 +30,26 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .antMatchers("/login").permitAll()
+                        .antMatchers("/login", "/css/**").permitAll()
                         .antMatchers(HttpMethod.GET, "/about").permitAll()
                         .antMatchers(HttpMethod.GET, "/info").hasAuthority(Permission.VIEW_INFO.name())
                         .antMatchers(HttpMethod.GET, "/admin").hasAuthority(Permission.VIEW_ADMIN.name())
+                        // GET /logout (confirmation page) falls under this rule: anonymous users go to /login
                         .anyRequest().authenticated())
                 .formLogin(form -> form
-                        .loginPage("/login")
+                        .loginPage("/login")                 // custom page: GET /login -> login.html
+                        .loginProcessingUrl("/login")        // POST /login is handled by Spring Security
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/", true)
-                        .permitAll())
+                        .failureUrl("/login?error"))
                 .httpBasic(withDefaults())
                 .logout(logout -> logout
+                        .logoutUrl("/logout")                // only POST (CSRF-protected) performs the logout
                         .logoutSuccessUrl("/login?logout")
-                        .permitAll());
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID"));
         return http.build();
     }
 
