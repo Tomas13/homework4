@@ -1,5 +1,6 @@
 package com.example.homework4.config;
 
+import com.example.homework4.user.Permission;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -13,7 +14,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
  * Every resource requires authentication, except the login page and
- * GET /about, which are public. /admin additionally requires the ADMIN role.
+ * GET /about, which are public. GET /info requires the VIEW_INFO permission
+ * and GET /admin requires the VIEW_ADMIN permission.
  * Users authenticate with their
  * email address (used as the username) and password, either via the
  * custom login form at /login or via HTTP Basic. Users are loaded from
@@ -29,7 +31,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .antMatchers("/login").permitAll()
                         .antMatchers(HttpMethod.GET, "/about").permitAll()
-                        .antMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .antMatchers(HttpMethod.GET, "/info").hasAuthority(Permission.VIEW_INFO.name())
+                        .antMatchers(HttpMethod.GET, "/admin").hasAuthority(Permission.VIEW_ADMIN.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

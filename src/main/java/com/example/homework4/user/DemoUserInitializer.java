@@ -7,10 +7,16 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.EnumSet;
 import java.util.Set;
 
+import static com.example.homework4.user.Permission.VIEW_ADMIN;
+import static com.example.homework4.user.Permission.VIEW_INFO;
+
 /**
- * Inserts the demo users into the database on startup if they don't exist yet.
+ * Makes sure the three demo users exist on startup, each with a different
+ * combination of permissions. Existing demo users keep their password but
+ * get their permissions reset to the values below.
  */
 @Component
 public class DemoUserInitializer implements ApplicationRunner {
@@ -27,14 +33,20 @@ public class DemoUserInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        createIfMissing("user@example.com", "password", Set.of("USER"));
-        createIfMissing("admin@example.com", "admin", Set.of("USER", "ADMIN"));
+        ensureUser("user@example.com", "password", EnumSet.of(VIEW_INFO));
+        ensureUser("admin@example.com", "admin", EnumSet.of(VIEW_ADMIN));
+        ensureUser("superadmin@example.com", "superadmin", EnumSet.of(VIEW_INFO, VIEW_ADMIN));
     }
 
-    private void createIfMissing(String email, String rawPassword, Set<String> roles) {
-        if (!userRepository.existsByEmailIgnoreCase(email)) {
-            userRepository.save(new UserAccount(email, passwordEncoder.encode(rawPassword), roles));
-            log.info("Created demo user {}", email);
+    private void ensureUser(String email, String rawPassword, Set<Permission> permissions) {
+        UserAccount account = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (account == null) {
+            userRepository.save(new UserAccount(email, passwordEncoder.encode(rawPassword), permissions));
+            log.info("Created demo user {} with permissions {}", email, permissions);
+        } else if (!account.getPermissions().equals(permissions)) {
+            account.setPermissions(permissions);
+            userRepository.save(account);
+            log.info("Updated demo user {} permissions to {}", email, permissions);
         }
     }
 }

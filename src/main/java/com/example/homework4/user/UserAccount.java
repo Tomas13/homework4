@@ -4,13 +4,15 @@ import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.Table;
-import java.util.HashSet;
+import java.util.EnumSet;
 import java.util.Set;
 
 @Entity
@@ -32,17 +34,18 @@ public class UserAccount {
     private boolean enabled = true;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "role", nullable = false, length = 50)
-    private Set<String> roles = new HashSet<>();
+    @CollectionTable(name = "user_permissions", joinColumns = @JoinColumn(name = "user_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "permission", nullable = false, length = 50)
+    private Set<Permission> permissions = EnumSet.noneOf(Permission.class);
 
     protected UserAccount() {
     }
 
-    public UserAccount(String email, String password, Set<String> roles) {
+    public UserAccount(String email, String password, Set<Permission> permissions) {
         this.email = email;
         this.password = password;
-        this.roles = new HashSet<>(roles);
+        setPermissions(permissions);
     }
 
     public Long getId() {
@@ -65,7 +68,13 @@ public class UserAccount {
         this.enabled = enabled;
     }
 
-    public Set<String> getRoles() {
-        return roles;
+    public Set<Permission> getPermissions() {
+        return permissions;
+    }
+
+    public void setPermissions(Set<Permission> permissions) {
+        this.permissions = permissions.isEmpty()
+                ? EnumSet.noneOf(Permission.class)
+                : EnumSet.copyOf(permissions);
     }
 }

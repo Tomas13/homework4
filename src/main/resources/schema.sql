@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
     enabled  BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
-CREATE TABLE IF NOT EXISTS user_roles (
-    user_id BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    role    VARCHAR(50) NOT NULL,
-    PRIMARY KEY (user_id, role)
+CREATE TABLE IF NOT EXISTS user_permissions (
+    user_id    BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    permission VARCHAR(50) NOT NULL,
+    PRIMARY KEY (user_id, permission)
 );

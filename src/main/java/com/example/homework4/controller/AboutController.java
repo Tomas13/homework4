@@ -27,7 +27,10 @@ public class AboutController {
         about.put("description", "Spring Boot MVC application secured with Spring Security");
         about.put("authentication", "email + password (form login or HTTP Basic)");
         about.put("publicEndpoints", List.of("GET /about", "GET /login"));
-        about.put("securedEndpoints", List.of("GET /", "GET /info"));
+        about.put("securedEndpoints", List.of(
+                "GET / (any logged-in user)",
+                "GET /info (VIEW_INFO permission)",
+                "GET /admin (VIEW_ADMIN permission)"));
         return about;
     }
 }

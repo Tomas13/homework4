@@ -14,7 +14,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
- * Admin-only endpoint: requires the ADMIN role (see SecurityConfig).
+ * Requires the VIEW_ADMIN permission (see SecurityConfig).
  */
 @RestController
 public class AdminController {
@@ -44,7 +44,7 @@ public class AdminController {
         view.put("id", account.getId());
         view.put("email", account.getEmail());
         view.put("enabled", account.isEnabled());
-        view.put("roles", new TreeSet<>(account.getRoles()));
+        view.put("permissions", new TreeSet<>(account.getPermissions()));
         return view;
     }
 }

@@ -7,7 +7,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 /**
- * Loads users from the PostgreSQL database. The email address is the username.
+ * Loads users from the PostgreSQL database. The email address is the username,
+ * and each {@link Permission} becomes a granted authority of the same name.
  */
 @Service
 public class DatabaseUserDetailsService implements UserDetailsService {
@@ -25,7 +26,9 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         return User.withUsername(account.getEmail())
                 .password(account.getPassword())
                 .disabled(!account.isEnabled())
-                .roles(account.getRoles().toArray(new String[0]))
+                .authorities(account.getPermissions().stream()
+                        .map(Permission::name)
+                        .toArray(String[]::new))
                 .build();
     }
 }

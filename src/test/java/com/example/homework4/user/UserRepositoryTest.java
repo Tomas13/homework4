@@ -8,8 +8,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.EnumSet;
 import java.util.Set;
 
+import static com.example.homework4.user.Permission.VIEW_ADMIN;
+import static com.example.homework4.user.Permission.VIEW_INFO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
@@ -30,13 +33,10 @@ class UserRepositoryTest extends PostgresTestContainer {
     private MockMvc mockMvc;
 
     @Test
-    void demoUsersAreStoredInDatabase() {
-        UserAccount user = userRepository.findByEmailIgnoreCase("user@example.com").orElseThrow();
-        UserAccount admin = userRepository.findByEmailIgnoreCase("admin@example.com").orElseThrow();
-
-        assertThat(user.getRoles()).containsExactly("USER");
-        assertThat(admin.getRoles()).containsExactlyInAnyOrder("USER", "ADMIN");
-        assertThat(user.isEnabled()).isTrue();
+    void threeDemoUsersHaveDifferentPermissionCombinations() {
+        assertThat(permissionsOf("user@example.com")).containsExactly(VIEW_INFO);
+        assertThat(permissionsOf("admin@example.com")).containsExactly(VIEW_ADMIN);
+        assertThat(permissionsOf("superadmin@example.com")).containsExactlyInAnyOrder(VIEW_INFO, VIEW_ADMIN);
     }
 
     @Test
@@ -67,22 +67,15 @@ class UserRepositoryTest extends PostgresTestContainer {
         assertThat(passwordEncoder.matches("wrongPassword", hash1)).isFalse();
     }
 
-    private UserAccount saveIfMissing(String email, String rawPassword) {
-        return userRepository.findByEmailIgnoreCase(email).orElseGet(() ->
-                userRepository.save(new UserAccount(email, passwordEncoder.encode(rawPassword), Set.of("USER"))));
-    }
-
     @Test
     void emailLookupIsCaseInsensitive() {
         assertThat(userRepository.findByEmailIgnoreCase("USER@Example.COM")).isPresent();
     }
 
     @Test
-    void newUserSavedToDatabaseCanLogIn() throws Exception {
+    void newUserWithoutPermissionsCanLogIn() throws Exception {
         String email = "new.user@example.com";
-        if (!userRepository.existsByEmailIgnoreCase(email)) {
-            userRepository.save(new UserAccount(email, passwordEncoder.encode("secret"), Set.of("USER")));
-        }
+        saveIfMissing(email, "secret");
 
         mockMvc.perform(formLogin("/login").userParameter("email").user(email).password("secret"))
                 .andExpect(redirectedUrl("/"))
@@ -93,7 +86,7 @@ class UserRepositoryTest extends PostgresTestContainer {
     void disabledUserCannotLogIn() throws Exception {
         String email = "disabled@example.com";
         if (!userRepository.existsByEmailIgnoreCase(email)) {
-            UserAccount account = new UserAccount(email, passwordEncoder.encode("secret"), Set.of("USER"));
+            UserAccount account = new UserAccount(email, passwordEncoder.encode("secret"), EnumSet.of(VIEW_INFO));
             account.setEnabled(false);
             userRepository.save(account);
         }
@@ -101,5 +94,15 @@ class UserRepositoryTest extends PostgresTestContainer {
         mockMvc.perform(formLogin("/login").userParameter("email").user(email).password("secret"))
                 .andExpect(redirectedUrl("/login?error"))
                 .andExpect(unauthenticated());
+    }
+
+    private Set<Permission> permissionsOf(String email) {
+        return userRepository.findByEmailIgnoreCase(email).orElseThrow().getPermissions();
+    }
+
+    private UserAccount saveIfMissing(String email, String rawPassword) {
+        return userRepository.findByEmailIgnoreCase(email).orElseGet(() ->
+                userRepository.save(new UserAccount(email, passwordEncoder.encode(rawPassword),
+                        EnumSet.noneOf(Permission.class))));
     }
 }
