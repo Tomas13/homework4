@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secret not available - Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <p class="brand"><a th:href="@{/}">Secret providers</a></p>
+    <h1>Secret not available</h1>
+    <div class="alert alert-error" role="alert" id="gone-message">
+        This secret has already been viewed, has expired, or never existed.
+    </div>
+    <p class="subtitle">
+        Secrets can be opened only once. If you didn't open this link yourself,
+        someone else may have — ask the sender to share a new one.
+    </p>
+    <a th:href="@{/}" class="btn btn-primary">Share a secret</a>
+</main>
+</body>
+</html>

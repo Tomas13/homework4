@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Link created - Secret providers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <p class="brand"><a th:href="@{/}">Secret providers</a></p>
+    <h1>Your one-time link</h1>
+    <div class="alert alert-success" role="status">The secret has been saved.</div>
+
+    <label for="link">Send this link to the recipient</label>
+    <div class="link-box">
+        <input type="text" id="link" readonly th:value="${link}" value="http://localhost:8082/s/...">
+        <button type="button" class="btn btn-secondary" id="copy-button">Copy</button>
+    </div>
+
+    <div class="alert alert-warn">
+        The link works <strong>once</strong>: after the recipient reveals the secret it is deleted.
+        This page won't show the link again, so copy it now.
+        Unread secrets expire after <span th:text="${ttlDays}">7</span> days.
+    </div>
+
+    <a th:href="@{/}" class="btn btn-primary">Share another secret</a>
+</main>
+<script>
+    document.getElementById('copy-button').addEventListener('click', function () {
+        var input = document.getElementById('link');
+        var button = this;
+        input.select();
+        var done = function () {
+            button.textContent = 'Copied';
+            setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+        };
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(input.value).then(done);
+        } else {
+            document.execCommand('copy');
+            done();
+        }
+    });
+</script>
+</body>
+</html>
