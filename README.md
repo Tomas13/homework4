@@ -38,7 +38,11 @@ All resources require authentication (Spring Security). Users sign in with **ema
   curl -u user@example.com:password http://localhost:8080/info
   ```
 
-Demo users (stored in PostgreSQL, BCrypt-hashed):
+Passwords are never stored in plain text: they are **salted and hashed with BCrypt** (cost 10).
+Each password gets its own random 16-byte salt, embedded in the stored value
+(`$2a$10$<22-char salt><31-char hash>`), so identical passwords produce different hashes.
+
+Demo users (stored in PostgreSQL):
 
 | Email               | Password   | Roles       |
 |---------------------|------------|-------------|

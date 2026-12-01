@@ -48,6 +48,31 @@ class UserRepositoryTest extends PostgresTestContainer {
     }
 
     @Test
+    void samePasswordIsStoredWithDifferentSaltAndHash() {
+        UserAccount first = saveIfMissing("salt.one@example.com", "samePassword");
+        UserAccount second = saveIfMissing("salt.two@example.com", "samePassword");
+
+        String hash1 = first.getPassword();
+        String hash2 = second.getPassword();
+
+        // format: $2a$10$ + 22-char salt + 31-char hash = 60 chars
+        assertThat(hash1).matches("^\\$2a\\$10\\$[./A-Za-z0-9]{53}$");
+        assertThat(hash2).matches("^\\$2a\\$10\\$[./A-Za-z0-9]{53}$");
+        // different random salts -> different stored values for the same password
+        assertThat(hash1.substring(7, 29)).isNotEqualTo(hash2.substring(7, 29));
+        assertThat(hash1).isNotEqualTo(hash2);
+        // both still verify against the original password, and not against a wrong one
+        assertThat(passwordEncoder.matches("samePassword", hash1)).isTrue();
+        assertThat(passwordEncoder.matches("samePassword", hash2)).isTrue();
+        assertThat(passwordEncoder.matches("wrongPassword", hash1)).isFalse();
+    }
+
+    private UserAccount saveIfMissing(String email, String rawPassword) {
+        return userRepository.findByEmailIgnoreCase(email).orElseGet(() ->
+                userRepository.save(new UserAccount(email, passwordEncoder.encode(rawPassword), Set.of("USER"))));
+    }
+
+    @Test
     void emailLookupIsCaseInsensitive() {
         assertThat(userRepository.findByEmailIgnoreCase("USER@Example.COM")).isPresent();
     }

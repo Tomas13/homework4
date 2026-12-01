@@ -39,8 +39,17 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /** BCrypt cost factor: 2^10 hashing rounds. */
+    static final int BCRYPT_STRENGTH = 10;
+
+    /**
+     * Passwords are salted and hashed with BCrypt: every encode() generates a
+     * fresh random 16-byte salt, which is stored inside the resulting hash
+     * string ($2a$&lt;cost&gt;$&lt;22-char salt&gt;&lt;31-char hash&gt;), so the same
+     * password never produces the same stored value twice.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(BCRYPT_STRENGTH);
     }
 }
