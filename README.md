@@ -9,19 +9,40 @@ Spring Boot MVC project.
 - Spring 5 / Spring Boot 2.7
 - Thymeleaf
 
+## Run everything in Docker
+The whole solution runs in Docker containers, defined in `docker-compose.yml`:
+
+| Container         | Image                                    | URL                    |
+|-------------------|------------------------------------------|------------------------|
+| `homework4`       | built from `Dockerfile`                  | http://localhost:8080  |
+| `secret-provider` | built from `secret-provider/Dockerfile`  | http://localhost:8082  |
+| `postgres`        | `postgres:16-alpine` (DBs `homework4`, `secret_provider`) | localhost:5432 |
+
+```sh
+docker compose up -d --build     # build images and start all containers
+docker compose ps                # status
+docker compose logs -f homework4 # logs of one app
+docker compose down              # stop and remove containers (data stays in the pgdata volume)
+docker compose down -v           # ... and also delete all data
+```
+After changing code, rebuild and restart one app with `docker compose up -d --build homework4`.
+
+The app images are multi-stage builds: Maven 3.9.9 + JDK 11 compiles the jar, and the final image
+contains only a Java 11 JRE and the jar, running as a non-root user. The apps reach the database by
+its service name (`DB_URL=jdbc:postgresql://postgres:5432/...`) and start once Postgres is healthy.
+Tests are not run during the image build (they need Docker via Testcontainers); run them on the host.
+
 ## Database
 Users are stored in **PostgreSQL** (tables `users` and `user_permissions`, created by `schema.sql`).
-Start it locally with Docker:
-```sh
-docker compose up -d
-```
 Connection settings default to `jdbc:postgresql://localhost:5432/homework4` with user/password `homework4`
 and can be overridden with the `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` environment variables.
 The demo users below are inserted on startup if missing (and their permissions reset to the table values).
 
-## Run
+## Run locally (without the app container)
+Start only the database in Docker and run the app from the IDE or Maven
+(stop the `homework4` container first, it uses port 8080: `docker compose stop homework4`):
 ```sh
-docker compose up -d
+docker compose up -d postgres
 ./mvnw spring-boot:run
 ```
 Then open http://localhost:8080/

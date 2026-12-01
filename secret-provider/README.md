@@ -9,15 +9,23 @@ Spring Boot MVC application for sharing a secret (password, key, message) throug
 - Spring Security, users in PostgreSQL (Spring Data JPA)
 - Maven Wrapper included
 
-## Run
-PostgreSQL runs in Docker from the repository root (database `secret_provider`, created by
-`docker/initdb/01-create-secret-provider-db.sql` on a fresh volume):
+## Run in Docker
+The app runs as the `secret-provider` container (image built from `Dockerfile` in this folder),
+together with PostgreSQL, from the repository root:
 ```sh
-docker compose up -d            # from the repository root
+docker compose up -d --build                  # all containers
+docker compose up -d --build secret-provider  # just this app (+ postgres)
+```
+Then open http://localhost:8082/ and sign in. The database `secret_provider` is created by
+`docker/initdb/01-create-secret-provider-db.sql` on a fresh Postgres volume.
+
+## Run locally (without the app container)
+```sh
+docker compose stop secret-provider   # frees port 8082
+docker compose up -d postgres         # from the repository root
 cd secret-provider
 ./mvnw spring-boot:run
 ```
-Then open http://localhost:8082/ and sign in.
 
 If your Postgres volume already existed before this app was added, create the database once:
 ```sh

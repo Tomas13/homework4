@@ -1,0 +1,10 @@
+# Build context for the homework4 image: only pom.xml, mvnw, .mvn and src are needed
+.git
+.idea
+.vscode
+*.iml
+target
+secret-provider
+docker
+*.md
+.DS_Store
